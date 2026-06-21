@@ -121,160 +121,159 @@ class _NoteManagerSheetState extends State<NoteManagerSheet> {
         .where((note) => note.toLowerCase().contains(_query.toLowerCase()))
         .toList(growable: false);
 
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: DraggableScrollableSheet(
-        initialChildSize: .86,
-        minChildSize: .56,
-        maxChildSize: .96,
-        expand: false,
-        builder: (context, controller) {
-          return Container(
-            decoration: const BoxDecoration(
-              color: Color(0xFFFFFCF6),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-            ),
-            child: Column(
-              children: [
-                const SizedBox(height: 12),
-                Container(
-                  width: 48,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .16),
-                    borderRadius: BorderRadius.circular(100),
-                  ),
+    return DraggableScrollableSheet(
+      initialChildSize: .86,
+      minChildSize: .56,
+      maxChildSize: .96,
+      expand: false,
+      builder: (context, controller) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFFFFCF6),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 48,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: .16),
+                  borderRadius: BorderRadius.circular(100),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.edit_note_rounded,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'Manage notes',
-                              style: theme.textTheme.headlineMedium,
-                            ),
-                          ),
-                          IconButton.filledTonal(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.close_rounded),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              key: const ValueKey('note-add-field'),
-                              controller: _addController,
-                              maxLength: noteNameMaxLength,
-                              maxLengthEnforcement:
-                                  MaxLengthEnforcement.enforced,
-                              decoration: const InputDecoration(
-                                labelText: 'Add a new note',
-                                prefixIcon: Icon(Icons.add_rounded),
-                              ),
-                              textInputAction: TextInputAction.done,
-                              onSubmitted: (_) => _addNote(),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          IconButton.filled(
-                            key: const ValueKey('note-add-button'),
-                            tooltip: 'Add note',
-                            onPressed: _addNote,
-                            icon: const Icon(Icons.check_rounded),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        key: const ValueKey('note-manager-search'),
-                        controller: _searchController,
-                        decoration: InputDecoration(
-                          labelText: 'Search notes',
-                          prefixIcon: const Icon(Icons.search_rounded),
-                          suffixIcon: _query.isEmpty
-                              ? null
-                              : IconButton(
-                                  tooltip: 'Clear search',
-                                  onPressed: () {
-                                    setState(() {
-                                      _query = '';
-                                      _searchController.clear();
-                                    });
-                                  },
-                                  icon: const Icon(Icons.close_rounded),
-                                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.edit_note_rounded,
+                          color: theme.colorScheme.primary,
                         ),
-                        onChanged: (value) => setState(() => _query = value),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: visibleNotes.isEmpty
-                      ? Center(
+                        const SizedBox(width: 10),
+                        Expanded(
                           child: Text(
-                            'No notes found',
-                            style: theme.textTheme.titleMedium,
+                            'Manage notes',
+                            style: theme.textTheme.headlineMedium,
                           ),
-                        )
-                      : ListView.separated(
-                          controller: controller,
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                          itemCount: visibleNotes.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 8),
-                          itemBuilder: (context, index) {
-                            final note = visibleNotes[index];
-                            final usageCount = store.noteUsageCount(note);
-
-                            return ListTile(
-                              key: ValueKey('managed-note-$note'),
-                              tileColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              title: Text(note),
-                              subtitle: Text(
-                                usageCount == 0
-                                    ? 'Not used yet'
-                                    : 'Used by $usageCount product(s)',
-                              ),
-                              trailing: Wrap(
-                                spacing: 4,
-                                children: [
-                                  IconButton(
-                                    tooltip: 'Rename note',
-                                    onPressed: () => _renameNote(note),
-                                    icon: const Icon(Icons.edit_outlined),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Delete note',
-                                    onPressed: () => _deleteNote(note),
-                                    icon: const Icon(Icons.delete_outline),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
                         ),
+                        IconButton.filledTonal(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey('note-add-field'),
+                            controller: _addController,
+                            maxLength: noteNameMaxLength,
+                            maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                            decoration: const InputDecoration(
+                              labelText: 'Add a new note',
+                              prefixIcon: Icon(Icons.add_rounded),
+                            ),
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _addNote(),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        IconButton.filled(
+                          key: const ValueKey('note-add-button'),
+                          tooltip: 'Add note',
+                          onPressed: _addNote,
+                          icon: const Icon(Icons.check_rounded),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      key: const ValueKey('note-manager-search'),
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        labelText: 'Search notes',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  setState(() {
+                                    _query = '';
+                                    _searchController.clear();
+                                  });
+                                },
+                                icon: const Icon(Icons.close_rounded),
+                              ),
+                      ),
+                      onChanged: (value) => setState(() => _query = value),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        },
-      ),
+              ),
+              Expanded(
+                child: visibleNotes.isEmpty
+                    ? Center(
+                        child: Text(
+                          'No notes found',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      )
+                    : ListView.separated(
+                        controller: controller,
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          0,
+                          20,
+                          24 + bottomInset,
+                        ),
+                        itemCount: visibleNotes.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final note = visibleNotes[index];
+                          final usageCount = store.noteUsageCount(note);
+
+                          return ListTile(
+                            key: ValueKey('managed-note-$note'),
+                            tileColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            title: Text(note),
+                            subtitle: Text(
+                              usageCount == 0
+                                  ? 'Not used yet'
+                                  : 'Used by $usageCount product(s)',
+                            ),
+                            trailing: Wrap(
+                              spacing: 4,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Rename note',
+                                  onPressed: () => _renameNote(note),
+                                  icon: const Icon(Icons.edit_outlined),
+                                ),
+                                IconButton(
+                                  tooltip: 'Delete note',
+                                  onPressed: () => _deleteNote(note),
+                                  icon: const Icon(Icons.delete_outline),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
